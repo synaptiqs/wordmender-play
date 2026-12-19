@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://wordmender.timeforspelling.com/sitemap.xml

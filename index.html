@@ -1,0 +1,38 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>WordMender • After the Blackout</title>
+<meta name="theme-color" content="#102d34">
+<meta name="description" content="Rebuild a world with spelling. Play six activities across nine regions with 432 spoken words for kindergarten through grade 8. Free on mobile and desktop.">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">
+<link rel=stylesheet href=style.css>
+<header><div class=logo>WordMender</div><span id="bolts" title="Robot upgrade bolts"></span><nav><button onclick="worldMap()">Map</button><button onclick="book()">Journal</button><button id=sound onclick="mute()">Sound on</button></nav></header>
+<main>
+<section id=stage>
+<div id=badge><small id=region></small><div id=stars></div></div>
+<canvas id="ground" aria-hidden="true"></canvas><canvas id="magic" aria-hidden="true"></canvas><div id="ward"><span id="guardian"></span><div id="life"></div></div>
+</section>
+<article>
+<div class="prompt"><small id=mode></small>
+<h1 id=clue></h1>
+</div><div class="controls"><button id=ready hidden onclick="reveal()">Hide word &amp; play</button><div id=slots></div>
+<div id=rack></div>
+</div><footer><button onclick="say()">♪ Replay</button><button onclick="hint()">✧ Hint</button><button onclick="undo()">⌫ Undo</button></footer>
+<div id=feedback role=status></div>
+</article></main>
+<dialog id=modal><div id=page></div><button id=close onclick="modal.close()">Back to work</button></dialog>
+<dialog id="crew" aria-labelledby="crewTitle">
+<section>
+<strong>WordMender</strong>
+<h2 id="crewTitle">Choose your technician</h2>
+<p>Team up with your robot to rebuild the city.</p>
+<canvas id="crewPreview" width="720" height="390" aria-hidden="true"></canvas>
+<div id="crewList" role="group" aria-label="Technicians">
+<button onclick="selectCrew(0)"><canvas width="220" height="210"></canvas>Finn</button>
+<button onclick="selectCrew(1)"><canvas width="220" height="210"></canvas>Nova</button>
+<button onclick="selectCrew(2)"><canvas width="220" height="210"></canvas>Kai</button>
+<button onclick="selectCrew(3)"><canvas width="220" height="210"></canvas>Sunny</button>
+</div>
+<button id="confirmCrew" onclick="confirmCrew()"></button>
+<button id="cancelCrew" onclick="document.getElementById('crew').close()">Cancel</button>
+</section></dialog>
+<script src=words.js></script><script src=regions.js></script><script src=repairs.js></script><script src=aftercare.js></script><script src=world.js></script><script src=sprites.js></script><script src=arena.js></script><script src=map.js></script><script src=game.js></script><script src=crew.js></script></html>
+
+
