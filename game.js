@@ -384,16 +384,16 @@ function nextLesson(){
  return next<0?data.zone:next
 }
 function askReset(){
- show('<h2>Reset progress?</h2><p>This erases all bolts, repairs, finished shifts and word practice in this browser. You will start at Sunwell with your technician and sound settings. This cannot be undone.</p><button onclick="book()">Cancel</button><button class="erase" onclick="resetProgress()">Erase progress</button>')
+ show('<h2>Reset progress?</h2><p>This erases all bolts, repairs, finished shifts and word practice in this browser. You will choose a technician and repair Pip again. Your sound setting stays the same. This cannot be undone.</p><button onclick="book()">Cancel</button><button class="erase" onclick="resetProgress()">Erase progress</button>')
  $('page').querySelector('button').focus()
 }
 function resetProgress(){
- const {avatar,chosen,muted}=data
- const fresh={robotUnlocked:false,avatar,chosen,muted,known:[],review:[],records:{},history:[],wins:0,zone:0,repairs:Array(54).fill(0)}
+ const {muted}=data
+ const fresh={robotUnlocked:false,avatar:0,chosen:false,bolts:0,muted,known:[],review:[],records:{},history:[],wins:0,zone:0,repairs:Array(54).fill(0)}
  try{localStorage.setItem(key,JSON.stringify(fresh))}
  catch{$('page').textContent='Could not save the reset. Your progress is unchanged.';return}
  data=fresh
- start(0);workshop.open()
+ start(0);chooseCrew()
 }
 function book(){
  if(busy)return

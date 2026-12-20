@@ -1,5 +1,5 @@
 const routes={
- wide:[[175,415],[212,154],[568,257],[805,486],[1014,246],[704,134]],
+ wide:[[175,415],[212,154],[497,282],[805,486],[1014,246],[761,155]],
  tall:[[161,739],[498,706],[215,455],[519,397],[151,169],[464,142]]
 }
 function paintMap(canvas,tall,region){
@@ -55,7 +55,7 @@ function paintMap(canvas,tall,region){
    poly(region.soil,x-r,y-5,x,y-r*2.7,x+2,y-6)
   }
  }
- const trail=tall?'M161 739C281 845 399 642 498 706Q409 557 320 589T215 455Q310 350 519 397C466 255 216 348 151 169Q334 224 464 142':'M175 415Q301 338 212 154C420 246 430 149 568 257S565 503 805 486Q898 447 1014 246Q901 91 704 134'
+ const trail=tall?'M161 739C281 845 399 642 498 706Q409 557 320 589T215 455Q310 350 519 397C466 255 216 348 151 169Q334 224 464 142':'M175 415Q301 338 212 154C420 246 430 149 497 282S565 503 805 486Q898 447 1014 246Q901 91 761 155'
  path(trail,'#956643',19);path(trail,'#ffdc94',14);path(trail,'#9e623e',4,[6,11])
  for(const [i,[x,y]] of pts.entries()){
   c.save();c.translate(x,y)
@@ -154,7 +154,7 @@ function atlas(afterShift=false,g=regionOf(data.zone).grade){
   const z=g*6+i,{complete,badge,description,when,mastered}=districtProgress(z)
   return '<button class="land" style="left:'+100*x/w+'%;top:'+100*y/h+'%" onclick="start('+z+')" aria-label="'+lands[z]+', '+modes[i]+', '+description+'"><strong>'+lands[z]+' <span class="'+(complete?'complete':'progress')+'">'+badge+'</span></strong><em>'+(complete?when:modes[i])+'</em><small class="master">'+(mastered===8?'★ Mastered':'★ '+mastered+'/8')+'</small></button>'
  }).join('')
- show('<div class="atlas"><div class="mapnav"><button onclick="worldMap('+afterShift+')">World map</button><h2>'+r.name+'<small>'+gradeLabel(g)+'</small></h2></div><div class="terrain"><canvas id="island"></canvas>'+pins+'</div><p>✓ Repaired · ★ Mastery · Return for recall and bonus bolts</p></div>',false,afterShift)
+ show('<div class="atlas '+(tall?"tall":"wide")+'"><div class="mapnav"><button onclick="worldMap('+afterShift+')">World map</button><h2>'+r.name+'<small>'+gradeLabel(g)+'</small></h2></div><div class="terrain"><canvas id="island"></canvas>'+pins+'</div><p>✓ Repaired · ★ Mastery · Return for recall and bonus bolts</p></div>',false,afterShift)
  paintMap($('island'),tall,r)
  if(!afterShift)readClips(['narration/mapIntro'])
 }
