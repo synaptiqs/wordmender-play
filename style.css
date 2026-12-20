@@ -191,11 +191,11 @@ article.finished #feedback button:last-child{background:#ffdf89;color:#14353b;bo
 @media(max-width:510px){header{gap:4px;padding:0 6px}.logo{font-size:15px}#bolts{font-size:12px}nav{gap:4px}nav button{font-size:12px;padding:4px 6px}}
 .mapnav{display:grid;grid-template-columns:24% 52% 24%;align-items:center}
 .mapnav h2,.atlas>h2{margin:4px 0 10px;font-size:clamp(15px,2.5vw,26px)}
-.mapnav small{display:block;color:#a4f6ce;font-size:.83em}
+.mapnav small,.continent small{display:block;color:#a4f6ce;font-size:.83em}
 #page .mapnav button,#modal:has(.atlas) #close{font-size:clamp(11px,1.45vw,15px);padding:6px;margin:0}
 #modal:has(.atlas) #close{top:18px;right:12px;max-width:23%}
-
-
+#page .terrain .continent{position:absolute;transform:translate(-50%,0);margin:0;background:#0f323bf5;border:1px solid #ffdf98;border-radius:10px;left:0;width:30%;padding:6px 1px;line-height:1.25;font-size:clamp(11px,2cqw,19px);color:#ffedc0}
+.continent:before{content:'';position:absolute;inset:-10cqw 5% 100%}
 #page .terrain .land{width:23%;padding:4px 0}
 #page .terrain .land span{white-space:nowrap}
 #slots span,#rack button{min-width:0;padding:0}
@@ -214,9 +214,9 @@ article.finished #feedback button:last-child{background:#ffdf89;color:#14353b;bo
  .long #slots span{width:calc(44vw / var(--count));font-size:13px}
 }
 
-
-
-
+#page .terrain .continent{width:27%;padding:4px 1px;font-size:clamp(10px,2.8cqw,17px);line-height:1.1;box-shadow:0 3px #18383e88}
+#page .continent small{font:600 clamp(10px,2.5cqw,14px) system-ui;margin:2px 0}
+#page .terrain .continent:before{inset:-10cqw 0 100%}
 #rack.realm2{position:relative;gap:5px;padding:12px 0 14px;border-bottom:4px double #90baba;margin-bottom:9px}
 #rack.realm2 button{border-radius:7px 7px 2px 2px;background:#ffb763;box-shadow:0 5px #98533c;position:relative;touch-action:manipulation}
 #rack.realm2 button:after{content:'';position:absolute;bottom:-12px;left:3px;width:9px;height:9px;background:#203240;border:2px solid #99babc;border-radius:50%;box-shadow:14px 0 0 -2px #203240,14px 0 0 #99babc}
@@ -230,7 +230,7 @@ article[data-mode="4"] #ready{margin:0 auto 8px}
 
 #page .terrain .land .master{display:block;font:600 clamp(10px,1.2cqw,14px) system-ui;color:#ffdc85}
 #page .terrain .land{line-height:1.15}
-
+#page .terrain .continent small{letter-spacing:0;font-size:clamp(9px,2.4cqw,14px)}
 #life{display:flex;gap:3px}#life i{flex:1}
 #issues button{font-size:16px;padding:8px}
 
@@ -239,27 +239,23 @@ article[data-mode="4"] #ready{margin:0 auto 8px}
 #page a{color:#ffe49c}
 #page button{touch-action:manipulation}
 
-#modal:has(.globe){width:min(97vw,1160px,calc((97dvh - 126px)*1.875))}
-.globe h2{font-size:clamp(19px,3vw,26px);margin:0 0 10px}
-#page .globe .continent{position:absolute;transform:translate(-50%,-14%);margin:0;padding:0;background:none;border:none;box-shadow:none;display:grid;place-items:center;width:clamp(44px,5cqw,56px);height:clamp(44px,5cqw,56px)}
-.globe .continent span{display:grid;place-items:center;background:#103139;color:#fff2ce;border:2px solid #ffe3a3;border-radius:50%;width:clamp(32px,4cqw,44px);aspect-ratio:1;box-shadow:0 3px 0 #11313c80;font:bold clamp(16px,2.3cqw,21px) system-ui}
-.globe .continent.selected span{background:#ffce67;color:#163d41;border-color:#fff5c9;box-shadow:0 0 0 3px #0d4147,0 4px 8px #123c4688}
-.globe .continent:focus-visible{outline:3px solid white;border-radius:50%}
-.globe .continent:before{content:'';position:absolute;inset:-5cqw 0 65%}
-.regionInfo{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:12px 6px 2px;color:#ffeaac;font-size:clamp(14px,2vw,19px)}
-#focusProgress{color:#9ef6d4;font-size:.9em;white-space:pre}
+#modal:has(.globe){width:min(97vw,1160px,calc((97dvh - 104px)*1.875))}
+#page .globe .continent{width:max-content;max-width:24%;padding:4px 8px;font:700 clamp(11px,1.65cqw,16px)/1.15 system-ui;letter-spacing:0;border-radius:9px;text-align:center;box-sizing:border-box}
+#page .globe .continent small{display:block;margin:2px 0 0;letter-spacing:0;font:600 clamp(10px,1.34cqw,13px)/1.1 system-ui;white-space:nowrap}
+#page .globe .continent:before{inset:-6cqw 12% 100%}
+#page .globe .continent:nth-of-type(2){top:84%!important}
+#page .globe .continent:hover,#page .globe .continent:focus-visible{border-color:#fff6d1;background:#245157}
+#modal:has(.globe) #close{top:10px;white-space:nowrap;max-width:none}
+#page .globe p{margin:10px 0 0;font-size:clamp(12px,1.7vw,15px)}
 @media(max-width:699px) and (orientation:portrait){
- #modal:has(.globe){width:min(97vw,calc((97dvh - 128px)*.751))}
- .regionInfo{flex-direction:column;line-height:1.25}
+ #modal:has(.globe){width:min(97vw,calc((97dvh - 104px)*.751))}
+ #page .globe .continent{max-width:28%;font-size:clamp(10px,2.65cqw,13px);padding:3px 2px}
+ #page .globe .continent small{font-size:clamp(9px,2.4cqw,11px)}
 }
 @media(max-height:520px) and (orientation:landscape){
- #modal:has(.globe){padding:5px;width:min(97vw,calc((97dvh - 78px)*1.875))}
- .globe h2{margin-bottom:4px;font-size:16px}
- .regionInfo{padding:5px 4px 0;font-size:12px}
- #modal:has(.globe) #close{top:2px;padding:2px 6px}
- #page .globe .continent{transform:translate(-50%,-30%)}
- .globe .continent span{width:27px;font-size:14px}
+ #modal:has(.globe){padding:6px;width:min(97vw,calc((97dvh - 80px)*1.875))}
+ #page .globe .continent{max-width:27%;padding:2px 4px;font-size:clamp(9px,1.9cqw,11px)}
+ #page .globe .continent small{font-size:9px}
+ #page .globe h2{margin:1px 0 6px}
+ #modal:has(.globe) #close{top:4px;padding:2px 6px}
 }
-
-#modal:has(.globe) #close{white-space:nowrap;min-width:52px;top:12px}
-@media(max-height:520px) and (orientation:landscape){#modal:has(.globe) #close{top:2px}}

@@ -134,30 +134,13 @@ function worldMap(afterShift=false){
  if(busy)return
  const tall=innerWidth<700&&innerHeight>innerWidth
  const w=tall?700:1200,h=tall?932:640
- const current=regionOf(data.zone).grade
- const totals=regions.map((r,i)=>{
-  const stats=r.sites.map((_,j)=>districtProgress(i*6+j))
-  return {stars:stats.filter(v=>v.mastered===8).length,count:stats.filter(v=>v.complete).length}
- })
+ const coords=ports.map(([x,y])=>[x*w/1000,y*h/1000])
  const pins=regions.map((r,i)=>{
-  const [x,y]=ports[i],{count,stars}=totals[i]
-  const desc=gradeLabel(i)+', '+r.name+', '+count+' of 6 repaired, '+stars+' of 6 mastered'
-  return '<button class="continent" style="left:'+x/10+'%;top:'+y/10+'%" aria-label="'+desc+'" onclick="atlas('+afterShift+','+i+')"><span>'+(i||'K')+'</span></button>'
+  const [x,y]=coords[i],stars=r.sites.filter((_,j)=>districtProgress(i*6+j).mastered===8).length,count=r.sites.filter((_,j)=>districtProgress(i*6+j).complete).length
+  return '<button class="continent" style="left:'+x*100/w+'%;top:'+y*100/h+'%" onclick="atlas('+afterShift+','+i+')"><strong>'+r.name+'</strong><small>'+(i?'G'+i:'K')+' · '+count+'/6 · ★ '+stars+'</small></button>'
  }).join('')
- show('<div class="atlas globe"><h2>World map</h2><div class="terrain"><canvas id="island"></canvas>'+pins+'</div><div class="regionInfo" aria-live="polite"><div id="focusSite"></div><div id="focusProgress"></div></div></div>',false,afterShift)
+ show('<div class="atlas globe"><h2>World map</h2><div class="terrain"><canvas id="island"></canvas>'+pins+'</div><p>Choose a region · '+data.bolts+' bolts saved</p></div>',false,afterShift)
  mainland($('island'),w,h)
- const markers=Array.from(document.querySelectorAll('.continent'))
- function preview(i){
-  const {count,stars}=totals[i]
-  markers.forEach((b,k)=>b.classList.toggle('selected',k===i))
-  $('focusSite').textContent=gradeLabel(i)+' · '+regions[i].name
-  $('focusProgress').textContent='✓ '+count+'/6 repaired    ★ '+stars+'/6 mastered'
- }
- markers.forEach((b,i)=>{
-  b.onfocus=()=>preview(i)
-  b.onpointerenter=e=>{if(e.pointerType==='mouse')preview(i)}
- })
- preview(current)
  if(!afterShift)readClips(['narration/mapIntro'])
 }
 function atlas(afterShift=false,g=regionOf(data.zone).grade){
@@ -188,7 +171,7 @@ function mainland(canvas,w,h){
  function tri(x,y,r,H,f){path('M'+(x-r)+' '+y+'l'+r+' '+(-H)+' '+r+' '+H+'Z',f)}
  c.lineJoin='round';c.lineCap='round'
  let ocean=c.createLinearGradient(0,0,0,1000);ocean.addColorStop(0,'#235774');ocean.addColorStop(1,'#268c97');c.fillStyle=ocean;c.fillRect(0,0,1000,1000)
- for(let i=0;i<570;i++)box(rand()*1000,rand()*1000,6+rand()*32,1.7,'#b9f2e543')
+ for(let i=0;i<1350;i++)box(rand()*1000,rand()*1000,6+rand()*32,1.7,'#b9f2e543')
  const shore='M55 792 Q30 732 110 692L176 652L146 603L180 554L108 511L119 442L60 399L105 346L75 261L143 131L278 79L326 111L428 35L560 25L625 86L766 55L888 119L871 191L918 262L872 321L954 391L926 514L861 549L903 639L861 756L738 783L670 743L615 786L657 869L573 939L421 926L399 861L302 873L221 931L102 902Z'
  for(let [f,n] of [['#53c6bb55',85],['#9ce4ce',54],['#23606a',29],['#ffdc93',21]])path(shore,f,n)
  c.save();c.clip(path(shore,'#a3c46f'))
@@ -197,10 +180,10 @@ function mainland(canvas,w,h){
   gradient.addColorStop(0,regions[i].land);gradient.addColorStop(1,regions[i].land+'00')
   c.fillStyle=gradient;c.fillRect(x-350,y-350,700,700)
  }
- for(let i=0;i<460;i++)dot(rand()*1000,rand()*1000,6+rand()*41,4+rand()*18,i%2?'#fff8c322':'#00364713')
+ for(let i=0;i<950;i++)dot(rand()*1000,rand()*1000,6+rand()*41,4+rand()*18,i%2?'#fff8c322':'#00364713')
  const river='M180 130Q315 239 253 369T335 532Q519 577 505 664T610 786L549 970M351 540Q535 491 683 555T978 557'
  for(const [f,n] of [['#fbe3a1',42],['#318995',29],['#78cdbf',16]])path(river,f,n)
- for(let i=0;i<250;i++){
+ for(let i=0;i<500;i++){
   const x=rand()*1000,y=rand()*1000,k=rand()*13+7
   if(c.isPointInStroke(new Path2D(river),x*w/500,y*h/500))continue
   if(ports.some(([X,Y])=>Math.abs(x-X)<113&&Math.abs(y-Y)<68))continue
