@@ -10,6 +10,9 @@ const arena=(()=>{
  }
  function resize(){
   w=stage.clientWidth;h=stage.clientHeight
+  const size=Math.min(h*.48,w*.26)
+  stage.style.setProperty('--pipOffset',size*.57+'px')
+  stage.style.setProperty('--pipHit',Math.max(44,size*.54)+'px')
   for(let layer of [base,fx]){
    const d=Math.min(devicePixelRatio,2)
    layer.width=w*d;layer.height=h*d;layer.getContext('2d').scale(d,d)
@@ -28,6 +31,7 @@ const arena=(()=>{
   const px=techX+(station-techX)*move
   const now=reduce.matches?1500:t
   troupe(ctx,now,px,h*.9,H,data.avatar,age,hit,power,finale,0,1)
+  if(!data.robotUnlocked)return
   const size=H*(1-.3*move)
   const rx=(techX-H*.57)*(1-move)+(X-direction*size*.36)*move
   const ry=h*.9*(1-move)+(Y+size*.18)*move-H*.16*Math.sin(move*Math.PI)

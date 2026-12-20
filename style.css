@@ -258,4 +258,35 @@ article[data-mode="4"] #ready{margin:0 auto 8px}
  #page .globe .continent small{font-size:9px}
  #page .globe h2{margin:1px 0 6px}
  #modal:has(.globe) #close{top:4px;padding:2px 6px}
+}#workshop{margin:auto;padding:0;width:min(94vw,510px);max-width:none;max-height:96dvh;overflow:auto;border:2px solid #6d9e91;background:#14363c;border-radius:23px;color:#ffedc2;text-align:center}
+#workshop::backdrop{background:#081f28ed}
+#workshop .bay{background:#102f39;padding-top:16px}
+#workshop .bay small{color:#8ef3c0;font:700 11px system-ui;letter-spacing:.15em}
+#workshop h2{margin:2px 0 8px;font:700 clamp(23px,5vw,32px) body;color:#ffda87}
+#workshop canvas{display:block;position:static;height:auto;width:100%}
+#workshop .lesson{padding:16px 9px 20px}
+#lessonText{margin:0 0 12px;font:18px/1.3 body}
+#powerCells,#botKeys,.lessonNav{display:flex;justify-content:center;gap:10px}
+#powerCells span{display:grid;place-items:center;width:41px;height:43px;border-radius:9px;border:2px solid #49767b;background:#09222b;color:#c6d6ce;font:23px body}
+#powerCells .charged{color:#113b3a;background:#97facf;border-color:#97facf}
+#powerCells .nextCell{border-color:#ffdc87;color:#ffdc87}
+#botKeys{margin:18px 0}
+#botKeys button,#joinCrew{background:#fff2c7;color:#102f39;border:2px solid #ffcf84;box-shadow:0 4px #b57c48}
+#botKeys button{font:28px body;width:64px;height:60px;padding:0}
+#botKeys .guideKey{outline:3px solid #8dffce;outline-offset:3px;box-shadow:0 0 19px #82ffcca6;background:#ffdc87}
+#botKeys button:disabled{opacity:.26}
+#joinCrew{margin:16px auto;font:18px body;padding:10px 24px}
+.lessonNav{gap:6px;margin-top:6px}
+.lessonNav button{font:14px body;padding:7px 10px}
+#pipHelp{position:absolute;bottom:10%;left:calc(26% - var(--pipOffset));width:var(--pipHit);height:var(--pipHit);transform:translateX(-50%);z-index:2;background:transparent;border:0;box-shadow:none;padding:0;cursor:pointer}
+#pipHelp:focus-visible{outline:3px solid #ffd988}
+@media(max-height:520px) and (orientation:landscape){
+ #workshop{width:min(96vw,820px)}
+ #workshop section{display:grid;grid-template-columns:52% 48%;align-items:center}
+ #workshop .bay{padding-top:5px}
+ #workshop .lesson{padding:5px}
+ #workshop h2{font-size:19px}
+ #lessonText{font-size:15px}
+ #botKeys button{width:48px;height:46px}
+ .lessonNav button{font-size:12px}
 }

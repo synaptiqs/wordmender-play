@@ -4,6 +4,7 @@ const key='wordmender.v1'
 let data
 try{data=JSON.parse(localStorage.getItem(key))}catch{}
 data ||= {zone:0,known:[],review:[],wins:0,muted:false,avatar:0}
+data.robotUnlocked ??= !!data.chosen
 delete data.memory // Retire the global preview override from existing saves.
 if(data.repairs?.length!==54){
  const prior=data.repairs||[]
@@ -93,7 +94,7 @@ function readClips(files){
  const next=()=>{
   if(token!==voiceToken||!files.length)return
   const file=files.shift()
-  narrator.src=file+'.wav'
+  narrator.src=file.endsWith('.mp3')?file:file+'.wav'
   narrator.onended=next
   narrator.play().catch(e=>{
    if(token!==voiceToken)return
@@ -103,7 +104,7 @@ function readClips(files){
    }
    if(!window.speechSynthesis){$('feedback').textContent='Sound unavailable.';return}
    const id=file.split('/').pop()
-   const text=file.startsWith('voice/')?id:id==='scene-'+item.w?item.s.replace('___',item.w):id.startsWith('mode')?instructions[Number(id.slice(-1))]:''
+   const text=({'wake.mp3':'Spell bot to wake Pip. Tap B, O, T.','buddy.mp3':'Pip is ready! Tap Pip for a hint.','retry.mp3':'Try the glowing letter.'})[id] || (file.startsWith('voice/')?id:id==='scene-'+item.w?item.s.replace('___',item.w):id.startsWith('mode')?instructions[Number(id.slice(-1))]:'')
    if(!text){next();return}
    const u=new SpeechSynthesisUtterance(text)
    u.lang='en-US';u.rate=.88;u.onend=next
@@ -280,7 +281,7 @@ function draw(){
  render()
  if(kind===4){$('rack').hidden=false;studyAgain()}
  else {reveal();if(kind===2)cars()}
- if(!data.muted&&data.chosen)say(step===0)
+ if(!data.muted&&data.chosen&&data.robotUnlocked)say(step===0)
 }
 function reveal(){
  $('ready').hidden=true
@@ -387,15 +388,15 @@ function askReset(){
 }
 function resetProgress(){
  const {avatar,chosen,muted}=data
- const fresh={avatar,chosen,muted,known:[],review:[],records:{},history:[],wins:0,zone:0,repairs:Array(54).fill(0)}
+ const fresh={robotUnlocked:false,avatar,chosen,muted,known:[],review:[],records:{},history:[],wins:0,zone:0,repairs:Array(54).fill(0)}
  try{localStorage.setItem(key,JSON.stringify(fresh))}
  catch{$('page').textContent='Could not save the reset. Your progress is unchanged.';return}
  data=fresh
- start(0)
+ start(0);workshop.open()
 }
 function book(){
  if(busy)return
- show('<h2>Field journal</h2><a href="./guide.html" target="_blank" rel="noopener">How to play</a> <button onclick="reportIssue()">Report a problem</button><p>'+data.repairs.filter(n=>n===8).length+' / 54 sites repaired · '+data.wins+' shifts finished · '+WORDS.filter(v=>record(v.w)?.level===4).length+' / '+WORDS.length+' words mastered</p><p>'+data.bolts+' bolts saved for future robot upgrades. Earn 1 per new word solved without help and 3 more for mastery.</p><button onclick="start('+nextLesson()+')">Explore '+lands[nextLesson()]+'</button><p>Master a word by solving it, then spelling it from memory after 1, 3 and 7 more days. A hint or mistake restarts that word.</p>'+reviewButton()+'<button onclick="chooseCrew()">Change technician</button><button onclick="askReset()">Reset progress</button>')
+ show('<h2>Field journal</h2><button onclick="workshop.open(true)">Replay robot tutorial</button><a href="./guide.html" target="_blank" rel="noopener">How to play</a> <button onclick="reportIssue()">Report a problem</button><p>'+data.repairs.filter(n=>n===8).length+' / 54 sites repaired · '+data.wins+' shifts finished · '+WORDS.filter(v=>record(v.w)?.level===4).length+' / '+WORDS.length+' words mastered</p><p>'+data.bolts+' bolts saved for future robot upgrades. Earn 1 per new word solved without help and 3 more for mastery.</p><button onclick="start('+nextLesson()+')">Explore '+lands[nextLesson()]+'</button><p>Master a word by solving it, then spelling it from memory after 1, 3 and 7 more days. A hint or mistake restarts that word.</p>'+reviewButton()+'<button onclick="chooseCrew()">Change technician</button><button onclick="askReset()">Reset progress</button>')
 }
 
 document.addEventListener('keydown',e=>{

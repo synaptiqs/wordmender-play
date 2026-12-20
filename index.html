@@ -2,11 +2,11 @@
 <meta name="theme-color" content="#102d34">
 <meta name="description" content="Rebuild a world with spelling. Play six activities across nine regions with 432 spoken words for kindergarten through grade 8. Free on mobile and desktop.">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">
-<link rel=stylesheet href="style.css?v=small3">
+<link rel=stylesheet href="style.css?v=pip1">
 <header><div class=logo>WordMender</div><span id="bolts" title="Robot upgrade bolts"></span><nav><button onclick="worldMap()">Map</button><button onclick="book()">Journal</button><button id=sound onclick="mute()">Sound on</button></nav></header>
 <main>
 <section id=stage>
-<div id=badge><small id=region></small><div id=stars></div></div>
+<button id="pipHelp" aria-label="Ask Pip for a hint" onclick="hint()"></button><div id=badge><small id=region></small><div id=stars></div></div>
 <canvas id="ground" aria-hidden="true"></canvas><canvas id="magic" aria-hidden="true"></canvas><div id="ward"><span id="guardian"></span><div id="life"></div></div>
 </section>
 <article>
@@ -33,6 +33,6 @@
 <button id="confirmCrew" onclick="confirmCrew()"></button>
 <button id="cancelCrew" onclick="document.getElementById('crew').close()">Cancel</button>
 </section></dialog>
-<script src=words.js></script><script src=regions.js></script><script src=repairs.js></script><script src=aftercare.js></script><script src=world.js></script><script src=sprites.js></script><script src=arena.js></script><script src="map.js?v=small3"></script><script src=game.js></script><script src=crew.js></script></html>
+<script src=words.js></script><script src=regions.js></script><script src=repairs.js></script><script src=aftercare.js></script><script src=world.js></script><script src=sprites.js></script><script src="arena.js?v=pip1"></script><script src="map.js?v=pip1"></script><script src="game.js?v=pip1"></script><script src=tutorial.js></script><script src="crew.js?v=pip1"></script></html>
 
 

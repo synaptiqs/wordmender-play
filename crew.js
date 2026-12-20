@@ -23,7 +23,7 @@ function selectCrew(i){
   if(!$('crew').open)return
   if(still)t=900
   ctx.clearRect(0,0,720,390)
-  troupe(ctx,t,392,354,320,i,Infinity,Infinity,0,false)
+  troupe(ctx,t,392,354,320,i,Infinity,Infinity,0,false,0,data.robotUnlocked?0:1)
   portraits.forEach((g,k)=>{
    g.clearRect(0,0,220,210)
    troupe(g,t+k*410,92,191,178,k,Infinity,Infinity,0,false,0,1)
@@ -33,9 +33,10 @@ function selectCrew(i){
  animateCrew(performance.now())
 }
 function confirmCrew(){
+ if(!data.chosen)data.robotUnlocked=false
  data.avatar=candidate
  data.chosen=true
- save();arena.refresh();$('crew').close();say(true)
+ save();arena.refresh();$('crew').close();if(data.robotUnlocked) say(true);else workshop.open()
 }
 $('crew').addEventListener('cancel',()=>{if(data.chosen)stopVoice()})
 $('crew').oncancel=e=>{if(!data.chosen)e.preventDefault()}
