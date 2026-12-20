@@ -78,6 +78,7 @@ function stopVoice(){
  blockedVoice=null
  narrator.onended=null
  narrator.pause()
+ soundtrack.duck(false)
  window.speechSynthesis?.cancel()
 }
 function mute(){
@@ -86,30 +87,44 @@ function mute(){
  soundLabel();save()
  if(!data.muted&&!busy&&!mapView)say(true)
 }
+function toggleMusic(){
+ data.musicOff=!data.musicOff
+ save();soundLabel()
+}
 function soundLabel(){
+ soundtrack.sync()
+ for(const button of document.querySelectorAll('[data-music]')){
+  button.textContent=data.musicOff?'♫ Music off':'♫ Music on'
+  button.setAttribute('aria-pressed',String(!data.musicOff))
+  button.disabled=data.muted
+  if(data.muted)button.textContent='♫ Music muted'
+ }
  for(const button of document.querySelectorAll('#sound,#menuSound'))button.textContent=data.muted?'Sound off':'Sound on'
 }
 function readClips(files){
  stopVoice()
  if(data.muted)return
+ soundtrack.duck(true)
  const token=voiceToken
  const next=()=>{
-  if(token!==voiceToken||!files.length)return
+  if(token!==voiceToken)return
+  if(!files.length)return soundtrack.duck(false)
   const file=files.shift()
   narrator.src=file.endsWith('.mp3')?file:file+'.wav'
   narrator.onended=next
   narrator.play().catch(e=>{
    if(token!==voiceToken)return
    if(e.name==='NotAllowedError'){
+    soundtrack.duck(false)
     blockedVoice=()=>readClips([file,...files])
     return
    }
-   if(!window.speechSynthesis){$('feedback').textContent='Sound unavailable.';return}
+   if(!window.speechSynthesis){soundtrack.duck(false);$('feedback').textContent='Sound unavailable.';return}
    const id=file.split('/').pop()
    const text=({'find.mp3':'Find your robot friend. Tap the robot in the workshop.','online.mp3':'Pip is awake! Pick a region on the world map.','wake.mp3':'Spell bot to wake Pip. Tap B, O, T.','buddy.mp3':'Pip is ready! Tap Pip for a hint.','retry.mp3':'Try the glowing letter.'})[id] || (file.startsWith('voice/')?id:id==='scene-'+item?.w?item.s.replace('___',item.w):id.startsWith('mode')?instructions[Number(id.slice(-1))]:'')
    if(!text){next();return}
    const u=new SpeechSynthesisUtterance(text)
-   u.lang='en-US';u.rate=.88;u.onend=next
+   u.lang='en-US';u.rate=.88;u.onend=u.onerror=next
    speechSynthesis.speak(u)
   })
  }
@@ -401,6 +416,7 @@ function mapMenu(){
   '<button onclick="book()">Field journal</button>'+
   '<button onclick="chooseCrew()">Change technician</button>'+
   '<button id="menuSound" onclick="mute()"></button>'+
+  '<button data-music onclick="toggleMusic()"></button>'+
   '<button onclick="workshop.open(true)">Replay robot tutorial</button>'+
   '<a href="./guide.html" target="_blank" rel="noopener">How to play</a></div>')
  soundLabel()
@@ -410,12 +426,12 @@ function nextLesson(){
  return next<0?data.zone:next
 }
 function askReset(){
- show('<h2>Reset progress?</h2><p>This erases all bolts, repairs, finished shifts and word practice in this browser. You will choose a technician and repair Pip again. Your sound setting stays the same. This cannot be undone.</p><button onclick="book()">Cancel</button><button class="erase" onclick="resetProgress()">Erase progress</button>')
+ show('<h2>Reset progress?</h2><p>This erases all bolts, repairs, finished shifts and word practice in this browser. You will choose a technician and repair Pip again. Your sound and music settings stay the same. This cannot be undone.</p><button onclick="book()">Cancel</button><button class="erase" onclick="resetProgress()">Erase progress</button>')
  $('page').querySelector('button').focus()
 }
 function resetProgress(){
- const {muted}=data
- const fresh={robotUnlocked:false,avatar:0,chosen:false,bolts:0,muted,known:[],review:[],records:{},history:[],wins:0,zone:0,repairs:Array(54).fill(0)}
+ const {muted,musicOff}=data
+ const fresh={robotUnlocked:false,avatar:0,chosen:false,bolts:0,muted,musicOff,known:[],review:[],records:{},history:[],wins:0,zone:0,repairs:Array(54).fill(0)}
  try{localStorage.setItem(key,JSON.stringify(fresh))}
  catch{$('page').textContent='Could not save the reset. Your progress is unchanged.';return}
  data=fresh
@@ -423,7 +439,8 @@ function resetProgress(){
 }
 function book(){
  if(busy)return
- show('<h2>Field journal</h2><button onclick="workshop.open(true)">Replay robot tutorial</button><a href="./guide.html" target="_blank" rel="noopener">How to play</a> <button onclick="reportIssue()">Report a problem</button><p>'+data.repairs.filter(n=>n===8).length+' / 54 sites repaired · '+data.wins+' shifts finished · '+WORDS.filter(v=>record(v.w)?.level===4).length+' / '+WORDS.length+' words mastered</p><p>'+data.bolts+' bolts saved for future robot upgrades. Earn 1 per new word solved without help and 3 more for mastery.</p><button onclick="start('+nextLesson()+')">Explore '+lands[nextLesson()]+'</button><p>Master a word by solving it, then spelling it from memory after 1, 3 and 7 more days. A hint or mistake restarts that word.</p>'+reviewButton()+'<button onclick="chooseCrew()">Change technician</button><button onclick="askReset()">Reset progress</button>')
+ show('<h2>Field journal</h2><button data-music onclick="toggleMusic()"></button><button onclick="workshop.open(true)">Replay robot tutorial</button><a href="./guide.html" target="_blank" rel="noopener">How to play</a> <button onclick="reportIssue()">Report a problem</button><p>'+data.repairs.filter(n=>n===8).length+' / 54 sites repaired · '+data.wins+' shifts finished · '+WORDS.filter(v=>record(v.w)?.level===4).length+' / '+WORDS.length+' words mastered</p><p>'+data.bolts+' bolts saved for future robot upgrades. Earn 1 per new word solved without help and 3 more for mastery.</p><button onclick="start('+nextLesson()+')">Explore '+lands[nextLesson()]+'</button><p>Master a word by solving it, then spelling it from memory after 1, 3 and 7 more days. A hint or mistake restarts that word.</p>'+reviewButton()+'<button onclick="chooseCrew()">Change technician</button><button onclick="askReset()">Reset progress</button>')
+ soundLabel()
 }
 
 document.addEventListener('keydown',e=>{
@@ -439,5 +456,6 @@ document.addEventListener('keydown',e=>{
  else $('feedback').textContent=typed.toUpperCase()+'…'
  }
 })
+soundtrack.init()
 soundLabel();if(data.awaitingMap){wallet();worldMap(true)}else start(data.zone)
 
