@@ -151,7 +151,8 @@ const workshop=(()=>{
   if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[a-z]$/i.test(e.key))press(e.key.toUpperCase())
  }
  function open(replay=false){
-  $('modal').close();returning=replay;searching=true;count=0;started=performance.now()
+  if(!mapView)$('modal').close()
+  returning=replay;searching=true;count=0;started=performance.now()
   panel.showModal();panel.scrollTop=0;update();$('findPip').focus({preventScroll:true});animate(started);speak()
  }
  return {open}

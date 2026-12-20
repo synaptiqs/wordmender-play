@@ -139,7 +139,7 @@ function worldMap(afterShift=false){
   const [x,y]=coords[i],stars=r.sites.filter((_,j)=>districtProgress(i*6+j).mastered===8).length,count=r.sites.filter((_,j)=>districtProgress(i*6+j).complete).length
   return '<button class="continent" style="left:'+x*100/w+'%;top:'+y*100/h+'%" onclick="atlas('+afterShift+','+i+')"><strong>'+r.name+'</strong><small>'+(i?'G'+i:'K')+' · '+count+'/6 · ★ '+stars+'</small></button>'
  }).join('')
- show('<div class="atlas globe"><h2>World map</h2><div class="terrain"><canvas id="island"></canvas>'+pins+'</div><p>Choose a region · '+data.bolts+' bolts saved</p></div>',false,afterShift)
+ show('<div class="atlas globe"><div class="mapbar"><button onclick="book()">Journal</button><h2>World map</h2><button onclick="mapMenu()">Menu</button></div><div class="terrain"><canvas id="island"></canvas>'+pins+'</div><p>Choose a region · '+data.bolts+' bolts saved</p></div>',{keepAudio:afterShift,map:{name:'World map',restore:()=>worldMap(afterShift)}})
  mainland($('island'),w,h)
  if(!afterShift)readClips(['narration/mapIntro'])
 }
@@ -154,7 +154,7 @@ function atlas(afterShift=false,g=regionOf(data.zone).grade){
   const z=g*6+i,{complete,badge,description,when,mastered}=districtProgress(z)
   return '<button class="land" style="left:'+100*x/w+'%;top:'+100*y/h+'%" onclick="start('+z+')" aria-label="'+lands[z]+', '+modes[i]+', '+description+'"><strong>'+lands[z]+' <span class="'+(complete?'complete':'progress')+'">'+badge+'</span></strong><em>'+(complete?when:modes[i])+'</em><small class="master">'+(mastered===8?'★ Mastered':'★ '+mastered+'/8')+'</small></button>'
  }).join('')
- show('<div class="atlas '+(tall?"tall":"wide")+'"><div class="mapnav"><button onclick="worldMap('+afterShift+')">World map</button><h2>'+r.name+'<small>'+gradeLabel(g)+'</small></h2></div><div class="terrain"><canvas id="island"></canvas>'+pins+'</div><p>✓ Repaired · ★ Mastery · Return for recall and bonus bolts</p></div>',false,afterShift)
+ show('<div class="atlas '+(tall?"tall":"wide")+'"><div class="mapnav"><button onclick="worldMap('+afterShift+')">World map</button><h2>'+r.name+'<small>'+gradeLabel(g)+'</small></h2><button onclick="mapMenu()">Menu</button></div><div class="terrain"><canvas id="island"></canvas>'+pins+'</div><p>✓ Repaired · ★ Mastery · Return for recall and bonus bolts</p></div>',{keepAudio:afterShift,map:{name:r.name,restore:()=>atlas(afterShift,g)}})
  paintMap($('island'),tall,r)
  if(!afterShift)readClips(['narration/mapIntro'])
 }

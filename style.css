@@ -316,3 +316,32 @@ article[data-mode="4"] #ready{margin:0 auto 8px}
  #page .terrain .land{padding:2px 4px;font-size:10.5px}
  #page .terrain .land em,#page .terrain .land .master{font-size:9.5px}
 }
+/* Keep navigation above the artwork and the resume action beside the legend. */
+.mapbar{display:grid;grid-template-columns:24% 52% 24%;align-items:center}
+#page .mapbar h2{margin:0;font-size:clamp(17px,2.5vw,26px)}
+#page .mapbar,#page .mapnav{margin-bottom:9px}
+#page .mapbar button,#page .mapnav button{margin:0;min-height:38px;padding:5px 9px;min-width:min(100%,90px);font-size:clamp(13px,1.45vw,16px)}
+#page :is(.mapbar,.mapnav) button:first-child{justify-self:start}
+#page :is(.mapbar,.mapnav) button:last-child{justify-self:end}
+#page h2[tabindex="-1"]{outline:none}
+#modal:has(.atlas) #close{position:absolute;top:auto;bottom:8px;right:12px;max-width:none;padding:5px 10px;min-height:34px;font-size:13px}
+#modal:has(#close:not([hidden])) .atlas p{padding-right:76px;min-height:30px;display:grid;align-items:center;margin-bottom:0}
+#page .mapMenu{display:grid;gap:12px;margin:auto;max-width:320px}
+#page .mapMenu h2{margin:0 0 5px}
+#page .mapMenu button{margin:0;min-height:44px}
+#page .mapMenu a{padding:8px}
+#modal:not(:has(.atlas)) #close{background:#ffdf90;color:#102f39;border-color:#ffdf90}
+@media(max-width:420px){
+ #page .mapnav button{font-size:12px;padding:4px}
+ #page .mapnav h2{margin:0}
+ #page .atlas.tall p{font-size:12px;margin-bottom:0}
+ #page .mapbar button{padding:4px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #page .mapbar button,#page .mapnav button{min-height:30px;font-size:12px}
+ #page .mapbar,#page .mapnav{margin-bottom:6px}
+ #modal:has(.atlas) #close{bottom:4px;min-height:28px;right:6px;padding:2px 7px}
+ #modal:has(#close:not([hidden])) .atlas p{min-height:29px;margin-top:4px}
+ #page .mapMenu{gap:7px;grid-template-columns:1fr 1fr;max-width:460px}
+ #page .mapMenu :is(h2,a){grid-column:1/-1}
+}

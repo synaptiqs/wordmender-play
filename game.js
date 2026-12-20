@@ -18,14 +18,14 @@ data.repairs=data.repairs.map(n=>Math.min(8,n))
 let earned=0
 const here=z=>WORDS.filter(v=>v.z===z)
 function reportIssue(){
- const label=gradeLabel(regionOf(item.z).grade)+' · '+lands[item.z]+' · '+item.w
+ const label=mapView?.name || gradeLabel(regionOf(item.z).grade)+' · '+lands[item.z]+' · '+item.w
  show('<h2>Report a problem</h2><p id="where"></p><p>Choose what went wrong. Share the report with the person who invited you.</p><div id="issues"></div><p id="reportText" style="user-select:text"></p>')
  $('where').textContent=label
  for(const kind of ['Pronunciation','Sentence','Controls','Repair or scene','Difficulty','Something else']){
   const b=document.createElement('button')
   b.textContent=kind
   b.onclick=async()=>{
-   const text='WordMender • '+label+' • '+(challenge?'Recall':modes[item.z%6])+' • '+kind+' • '+innerWidth+'×'+innerHeight
+   const text='WordMender • '+label+' • '+(mapView?'Map':challenge?'Recall':modes[item.z%6])+' • '+kind+' • '+innerWidth+'×'+innerHeight
    $('reportText').textContent=text
    try{
     if(navigator.share&&location.protocol==='https:'){await navigator.share({title:'WordMender feedback',text});return}
@@ -84,9 +84,11 @@ function mute(){
  data.muted=!data.muted
  stopVoice()
  soundLabel();save()
- if(!data.muted&&!busy)say(true)
+ if(!data.muted&&!busy&&!mapView)say(true)
 }
-function soundLabel(){$('sound').textContent=data.muted?'Sound off':'Sound on'}
+function soundLabel(){
+ for(const button of document.querySelectorAll('#sound,#menuSound'))button.textContent=data.muted?'Sound off':'Sound on'
+}
 function readClips(files){
  stopVoice()
  if(data.muted)return
@@ -104,7 +106,7 @@ function readClips(files){
    }
    if(!window.speechSynthesis){$('feedback').textContent='Sound unavailable.';return}
    const id=file.split('/').pop()
-   const text=({'find.mp3':'Find your robot friend. Tap the robot in the workshop.','online.mp3':'Pip is awake! Pick a region on the world map.','wake.mp3':'Spell bot to wake Pip. Tap B, O, T.','buddy.mp3':'Pip is ready! Tap Pip for a hint.','retry.mp3':'Try the glowing letter.'})[id] || (file.startsWith('voice/')?id:id==='scene-'+item.w?item.s.replace('___',item.w):id.startsWith('mode')?instructions[Number(id.slice(-1))]:'')
+   const text=({'find.mp3':'Find your robot friend. Tap the robot in the workshop.','online.mp3':'Pip is awake! Pick a region on the world map.','wake.mp3':'Spell bot to wake Pip. Tap B, O, T.','buddy.mp3':'Pip is ready! Tap Pip for a hint.','retry.mp3':'Try the glowing letter.'})[id] || (file.startsWith('voice/')?id:id==='scene-'+item?.w?item.s.replace('___',item.w):id.startsWith('mode')?instructions[Number(id.slice(-1))]:'')
    if(!text){next();return}
    const u=new SpeechSynthesisUtterance(text)
    u.lang='en-US';u.rate=.88;u.onend=next
@@ -149,6 +151,7 @@ let challenge,clean
 function start(z,review=false){
  if(busy)return
  $('modal').close()
+ mapView=null
  data.awaitingMap=false
  practice=review
  data.zone=z;earned=0;step=0;wallet()
@@ -370,15 +373,38 @@ function pick(i){
 }
 function restart(){busy=false;start(data.zone)}
 function reviewButton(){const count=WORDS.filter(v=>v.part<=data.repairs[v.z]&&(due(v.w)||data.review.includes(v.w))).length;return count?'<button onclick="busy=false;start(data.zone,true)">Recall practice ('+count+')</button>':''}
-function show(html,end=false,keepAudio=false){
+// Keep the map that opened the journal or menu until a shift starts or resumes.
+let mapView=null
+function show(html,{map=null,keepAudio=false}={}){
  if(!keepAudio)stopVoice()
+ if(map)mapView=map
  $('page').innerHTML=html
- $('close').textContent=$('page').querySelector('.atlas')?'Back':'Back to work'
- $('close').hidden=end||keepAudio
- $('modal').showModal()
- if(end)readClips(['narration/done'])
+ $('close').textContent=map?'Resume':mapView?'Back to map':'Back to work'
+ $('close').hidden=!!map&&keepAudio
+ const dialog=$('modal')
+ if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0
+ const title=$('page').querySelector('h2')
+ title.tabIndex=-1
+ title.focus({preventScroll:true})
 }
-$('modal').oncancel=e=>{if(busy||$("close").hidden)e.preventDefault()}
+function dismissPanel(){
+ if(busy||$('close').hidden)return
+ if(mapView&&!$('page').querySelector('.atlas'))return mapView.restore()
+ mapView=null
+ stopVoice()
+ $('modal').close()
+}
+$('modal').oncancel=e=>{e.preventDefault();dismissPanel()}
+function mapMenu(){
+ show('<div class="mapMenu"><h2>Game menu</h2>'+
+  '<button onclick="book()">Field journal</button>'+
+  '<button onclick="chooseCrew()">Change technician</button>'+
+  '<button id="menuSound" onclick="mute()"></button>'+
+  '<button onclick="workshop.open(true)">Replay robot tutorial</button>'+
+  '<a href="./guide.html" target="_blank" rel="noopener">How to play</a></div>')
+ soundLabel()
+}
 function nextLesson(){
  const next=data.repairs.findIndex(n=>n<8)
  return next<0?data.zone:next

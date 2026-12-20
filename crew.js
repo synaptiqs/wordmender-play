@@ -3,7 +3,7 @@ let candidate,crewFrame
 function chooseCrew(){
  candidate=data.avatar
  const picker=$('crew')
- $('modal').close()
+ if(!mapView)$('modal').close()
  picker.showModal()
  readClips(['narration/choose'])
  selectCrew(candidate)
@@ -36,8 +36,11 @@ function confirmCrew(){
  if(!data.chosen)data.robotUnlocked=false
  data.avatar=candidate
  data.chosen=true
- save();arena.refresh();$('crew').close();if(data.robotUnlocked) say(true);else workshop.open()
+ save();arena.refresh();$('crew').close()
+ if(!data.robotUnlocked)workshop.open()
+ else if(!mapView)say(true)
 }
+$('crew').addEventListener('close',()=>{if(mapView)stopVoice()})
 $('crew').addEventListener('cancel',()=>{if(data.chosen)stopVoice()})
 $('crew').oncancel=e=>{if(!data.chosen)e.preventDefault()}
 $('crew').onkeydown=e=>{

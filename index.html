@@ -2,7 +2,7 @@
 <meta name="theme-color" content="#102d34">
 <meta name="description" content="Rebuild a world with spelling. Play six activities across nine regions with 432 spoken words for kindergarten through grade 8. Free on mobile and desktop.">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">
-<link rel=stylesheet href="style.css?v=areas1">
+<link rel=stylesheet href="style.css?v=mapmenu1">
 <header><div class=logo>WordMender</div><span id="bolts" title="Robot upgrade bolts"></span><nav><button onclick="worldMap()">Map</button><button onclick="book()">Journal</button><button id=sound onclick="mute()">Sound on</button></nav></header>
 <main>
 <section id=stage>
@@ -17,7 +17,7 @@
 </div><footer><button onclick="say()">♪ Replay</button><button onclick="hint()">✧ Hint</button><button onclick="undo()">⌫ Undo</button></footer>
 <div id=feedback role=status></div>
 </article></main>
-<dialog id=modal><div id=page></div><button id=close onclick="modal.close()">Back to work</button></dialog>
+<dialog id=modal><div id=page></div><button id=close onclick="dismissPanel()">Back to work</button></dialog>
 <dialog id="crew" aria-labelledby="crewTitle">
 <section>
 <strong>WordMender</strong>
@@ -33,6 +33,6 @@
 <button id="confirmCrew" onclick="confirmCrew()"></button>
 <button id="cancelCrew" onclick="document.getElementById('crew').close()">Cancel</button>
 </section></dialog>
-<script src="words.js?v=radio1"></script><script src=regions.js></script><script src=repairs.js></script><script src=aftercare.js></script><script src=world.js></script><script src=sprites.js></script><script src="arena.js?v=pip2"></script><script src="map.js?v=areas1"></script><script src="game.js?v=resetcrew1"></script><script src="tutorial.js?v=pip2"></script><script src="crew.js?v=pip2"></script></html>
+<script src="words.js?v=radio1"></script><script src=regions.js></script><script src=repairs.js></script><script src=aftercare.js></script><script src=world.js></script><script src=sprites.js></script><script src="arena.js?v=pip2"></script><script src="map.js?v=mapmenu1"></script><script src="game.js?v=mapmenu1"></script><script src="tutorial.js?v=mapmenu1"></script><script src="crew.js?v=mapmenu1"></script></html>
 
 
