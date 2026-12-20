@@ -104,7 +104,7 @@ function readClips(files){
    }
    if(!window.speechSynthesis){$('feedback').textContent='Sound unavailable.';return}
    const id=file.split('/').pop()
-   const text=({'wake.mp3':'Spell bot to wake Pip. Tap B, O, T.','buddy.mp3':'Pip is ready! Tap Pip for a hint.','retry.mp3':'Try the glowing letter.'})[id] || (file.startsWith('voice/')?id:id==='scene-'+item.w?item.s.replace('___',item.w):id.startsWith('mode')?instructions[Number(id.slice(-1))]:'')
+   const text=({'find.mp3':'Find your robot friend. Tap the robot in the workshop.','online.mp3':'Pip is awake! Pick a region on the world map.','wake.mp3':'Spell bot to wake Pip. Tap B, O, T.','buddy.mp3':'Pip is ready! Tap Pip for a hint.','retry.mp3':'Try the glowing letter.'})[id] || (file.startsWith('voice/')?id:id==='scene-'+item.w?item.s.replace('___',item.w):id.startsWith('mode')?instructions[Number(id.slice(-1))]:'')
    if(!text){next();return}
    const u=new SpeechSynthesisUtterance(text)
    u.lang='en-US';u.rate=.88;u.onend=next
@@ -149,6 +149,7 @@ let challenge,clean
 function start(z,review=false){
  if(busy)return
  $('modal').close()
+ data.awaitingMap=false
  practice=review
  data.zone=z;earned=0;step=0;wallet()
  clean=0
@@ -412,5 +413,5 @@ document.addEventListener('keydown',e=>{
  else $('feedback').textContent=typed.toUpperCase()+'…'
  }
 })
-soundLabel();start(data.zone)
+soundLabel();if(data.awaitingMap){wallet();worldMap(true)}else start(data.zone)
 
