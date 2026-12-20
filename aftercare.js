@@ -8,7 +8,12 @@ const districts=[
  ['sorting bin','hardy grass','marigolds','#769442','#ffbb3e'],
  ['mine lamp','cave moss','glow caps','#6bd1bd','#9eeffd'],
  ['shade shelter','aloe','desert blooms','#338b75','#ff8e81'],
- ['park bench','street garden','festival lights','#43976c','#ffd574']
+ ['park bench','street garden','festival lights','#43976c','#ffd574'],
+ ['trail bench','woodland grass','asters','#478050','#ffbc8b'],
+ ['sorting bin','sedge','iris','#679652','#9cb9ff'],
+ ['trail lantern','moon grass','moonflowers','#69bd9c','#ffdf88'],
+ ['direction sign','rye','poppies','#608049','#e9664c'],
+ ['park bench','coastal grass','roses','#477956','#fff29c']
 ]
 function aftercare(z,n){
  return ['Litter removed','New growth','Finishing touches'][n-6]

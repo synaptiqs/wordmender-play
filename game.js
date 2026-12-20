@@ -6,15 +6,16 @@ try{data=JSON.parse(localStorage.getItem(key))}catch{}
 data ||= {zone:0,known:[],review:[],wins:0,muted:false,avatar:0}
 data.robotUnlocked ??= !!data.chosen
 delete data.memory // Retire the global preview override from existing saves.
-if(data.repairs?.length!==54){
+// K–8 saves already use stable site IDs. Only the original six-site map needs remapping.
+if(data.repairs?.length===6){
  const prior=data.repairs||[]
  const move=[0,1,8,9,16,17]
  data.zone=move[data.zone]??0
- data.repairs=Array(54).fill(0)
+ data.repairs=Array(lands.length).fill(0)
  move.forEach((z,i)=>data.repairs[z]=prior[i]||0)
 }
 // Existing construction is grandfathered in. Reviews cannot undo completed building work.
-data.repairs=data.repairs.map(n=>Math.min(8,n))
+data.repairs=lands.map((_,i)=>Math.min(8,data.repairs?.[i]||0))
 let earned=0
 const here=z=>WORDS.filter(v=>v.z===z)
 function reportIssue(){
@@ -121,7 +122,7 @@ function readClips(files){
    }
    if(!window.speechSynthesis){soundtrack.duck(false);$('feedback').textContent='Sound unavailable.';return}
    const id=file.split('/').pop()
-   const text=({'find.mp3':'Find your robot friend. Tap the robot in the workshop.','online.mp3':'Pip is awake! Pick a region on the world map.','wake.mp3':'Spell bot to wake Pip. Tap B, O, T.','buddy.mp3':'Pip is ready! Tap Pip for a hint.','retry.mp3':'Try the glowing letter.'})[id] || (file.startsWith('voice/')?id:id==='scene-'+item?.w?item.s.replace('___',item.w):id.startsWith('mode')?instructions[Number(id.slice(-1))]:'')
+   const text=file.startsWith('academy/')?(file.includes('/read-')?passage().replace('___','blank'):item.w+'. '+item.s.replace('___',item.w)+' '+item.w):({'find.mp3':'Find your robot friend. Tap the robot in the workshop.','online.mp3':'Pip is awake! Pick a region on the world map.','wake.mp3':'Spell bot to wake Pip. Tap B, O, T.','buddy.mp3':'Pip is ready! Tap Pip for a hint.','retry.mp3':'Try the glowing letter.'})[id] || (file.startsWith('voice/')?id:id==='scene-'+item?.w?item.s.replace('___',item.w):id.startsWith('mode')?instructions[Number(id.slice(-1))]:'')
    if(!text){next();return}
    const u=new SpeechSynthesisUtterance(text)
    u.lang='en-US';u.rate=.88;u.onend=u.onerror=next
@@ -134,8 +135,10 @@ for(const event of ['click','keydown'])document.addEventListener(event,()=>block
 function say(withDirections=false){
  if(busy)return
  if(data.muted){$('feedback').textContent='Turn sound on to hear the prompt.';return}
+ if(reading)return readClips(['academy/read-'+item.w+'.mp3'])
  const files=[]
  if(withDirections)files.push('narration/'+(practice?'recall':!$('ready').hidden?'mode4':'mode'+item.z%6))
+ if(item.academy)return readClips([...files,'academy/'+item.w+'.mp3'])
  files.push('voice/'+item.w,'narration/scene-'+item.w,'voice/'+item.w)
  readClips(files)
 }
@@ -271,19 +274,79 @@ function studyAgain(){
  memoryCards()
 }
 
-function draw(){
+let reading=false
+function passage(){
+ return item.exam==='SAT'?item.s:item.s.replace('___',item.w)
+}
+// A first reading stays separate from spelling mastery and repeat attempts.
+function recordReading(correct){
+ data.firstReading ||= {}
+ if(Object.hasOwn(data.firstReading,item.w))return
+ data.firstReading[item.w]=correct
+ save()
+}
+function readingSummary(){
+ if(!data.firstReading)return ''
+ const scores=[]
+ for(const exam of ['SAT','ACT']){
+  const played=WORDS.filter(v=>v.exam===exam&&Object.hasOwn(data.firstReading,v.w))
+  if(played.length)scores.push(exam+' '+played.filter(v=>data.firstReading[v.w]).length+'/'+played.length)
+ }
+ return scores.length?'<p>Context answers correct on the first try · '+scores.join(' · ')+'</p>':''
+}
+function contextQuestion(){
+ $('mode').textContent=item.exam==='SAT'?'SAT · Which word best fits the blank?':'ACT · What does “'+item.w+'” mean here?'
+ $('clue').textContent=passage()
+ $('feedback').textContent='Use the clues in the passage.'
+ $('slots').hidden=true
+ $('ready').hidden=true
+ $('rack').hidden=false
+ $('rack').className='contextChoices'
+ document.querySelector('footer button:last-child').disabled=true
+ const buttons=shuffle([...item.options]).map(option=>{
+  const b=document.createElement('button')
+  b.textContent=option
+  b.onclick=()=>{
+   recordReading(option===item.options[0])
+   if(option!==item.options[0]){
+    assist();arena.miss();tone([220,196])
+    b.disabled=true
+    $('feedback').textContent='Try again. '+item.why
+    return
+   }
+   stopVoice()
+   reading=false
+   $('clue').textContent=item.s.replace('___',item.w)
+   $('mode').textContent=item.exam+' · '+item.w+(item.exam==='ACT'?' · '+option:'')
+   $('feedback').textContent=item.why
+   const next=document.createElement('button')
+   next.textContent='Spell it'
+   next.onclick=()=>draw(true)
+   $('rack').replaceChildren(next)
+   next.focus({preventScroll:true})
+  }
+  return b
+ })
+ $('rack').replaceChildren(...buttons)
+ if(!data.muted)say()
+}
+function draw(answered=false){
  document.querySelector('article').classList.remove('reward','finished')
  stopVoice()
- item=round[step];used=[];typed='';helped=false;busy=false
+ item=round[step];used=[];typed='';busy=false
+ if(!answered)helped=false
+ reading=!!item.exam&&!answered
+ document.querySelector('article').classList.toggle('context',reading)
  let z=item.z
  challenge=!!practice
  const kind=challenge?5:z%6
  selectedCar=-1;swaps=[];puzzle(kind,item.w)
 
- $('region').textContent=(practice?'Practice · ':'')+(regionOf(z).grade?'G'+regionOf(z).grade:'K')+' · '+lands[z]
+ $('region').textContent=(practice?'Practice · ':'')+shortGrade(regionOf(z).grade)+' · '+lands[z]
  $('stars').textContent='★'.repeat(step)+'☆'.repeat(round.length-step)
  $('mode').textContent=(challenge?'Recall check':modes[z%6])+(practice?'':item.part<=data.repairs[z]?' · Replay':item.part>5?' · '+['Clean','Grow','Beautify'][item.part-6]:'')
  arena.reset(z,step,round.length)
+ if(reading)return contextQuestion()
  document.body.style.setProperty('--count',Math.max(item.w.length,Math.min(letters.length,10)))
  $('rack').className='realm'+kind;document.querySelector('article').dataset.mode=kind;document.body.classList.toggle('long',item.w.length>7)
  $('rack').replaceChildren(...letters.map((c,i)=>{
@@ -330,7 +393,12 @@ function assist(){
  data.known=data.known.filter(w=>w!==item.w)
  save()
 }
-function hint(){ if(!$("ready").hidden)return
+function hint(){
+ if(document.querySelector('article').classList.contains('context')){
+  if(reading){recordReading(false);assist();$('feedback').textContent=item.why}
+  return
+ }
+ if(!$("ready").hidden)return
  if(busy)return
  assist()
  if(!challenge&&item.z%6===4){studyAgain();return}
@@ -422,6 +490,12 @@ function mapMenu(){
  soundLabel()
 }
 function nextLesson(){
+ const group=mapView?.region??regionOf(data.zone).grade
+ if(group>=9){
+  const offset=group*6
+  const local=data.repairs.slice(offset,offset+6).findIndex(n=>n<8)
+  return offset+Math.max(0,local)
+ }
  const next=data.repairs.findIndex(n=>n<8)
  return next<0?data.zone:next
 }
@@ -431,7 +505,7 @@ function askReset(){
 }
 function resetProgress(){
  const {muted,musicOff}=data
- const fresh={robotUnlocked:false,avatar:0,chosen:false,bolts:0,muted,musicOff,known:[],review:[],records:{},history:[],wins:0,zone:0,repairs:Array(54).fill(0)}
+ const fresh={robotUnlocked:false,avatar:0,chosen:false,bolts:0,muted,musicOff,known:[],review:[],records:{},history:[],wins:0,zone:0,repairs:Array(lands.length).fill(0)}
  try{localStorage.setItem(key,JSON.stringify(fresh))}
  catch{$('page').textContent='Could not save the reset. Your progress is unchanged.';return}
  data=fresh
@@ -439,12 +513,13 @@ function resetProgress(){
 }
 function book(){
  if(busy)return
- show('<h2>Field journal</h2><button data-music onclick="toggleMusic()"></button><button onclick="workshop.open(true)">Replay robot tutorial</button><a href="./guide.html" target="_blank" rel="noopener">How to play</a> <button onclick="reportIssue()">Report a problem</button><p>'+data.repairs.filter(n=>n===8).length+' / 54 sites repaired · '+data.wins+' shifts finished · '+WORDS.filter(v=>record(v.w)?.level===4).length+' / '+WORDS.length+' words mastered</p><p>'+data.bolts+' bolts saved for future robot upgrades. Earn 1 per new word solved without help and 3 more for mastery.</p><button onclick="start('+nextLesson()+')">Explore '+lands[nextLesson()]+'</button><p>Master a word by solving it, then spelling it from memory after 1, 3 and 7 more days. A hint or mistake restarts that word.</p>'+reviewButton()+'<button onclick="chooseCrew()">Change technician</button><button onclick="askReset()">Reset progress</button>')
+ show('<h2>Field journal</h2><button data-music onclick="toggleMusic()"></button><button onclick="workshop.open(true)">Replay robot tutorial</button><a href="./guide.html" target="_blank" rel="noopener">How to play</a> <button onclick="reportIssue()">Report a problem</button><p>'+data.repairs.filter(n=>n===8).length+' / '+lands.length+' sites repaired · '+data.wins+' shifts finished · '+WORDS.filter(v=>record(v.w)?.level===4).length+' / '+WORDS.length+' words mastered</p>'+readingSummary()+'<p>'+data.bolts+' bolts saved for future robot upgrades. Earn 1 per new word solved without help and 3 more for mastery.</p><button onclick="start('+nextLesson()+')">Explore '+lands[nextLesson()]+'</button><p>Master a word by solving it, then spelling it from memory after 1, 3 and 7 more days. A hint or mistake restarts that word.</p>'+reviewButton()+'<button onclick="chooseCrew()">Change technician</button><button onclick="askReset()">Reset progress</button>')
  soundLabel()
 }
 
 document.addEventListener('keydown',e=>{
  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||$('modal').open||$('crew').open||busy)return
+ if(document.querySelector('article').classList.contains('context'))return
  if(e.key==='Backspace')undo()
  if(/^[a-z]$/i.test(e.key)){
 

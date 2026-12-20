@@ -7,10 +7,17 @@ const regions=[
  ['Industrial Wasteland','Boiler Row|Ash Grove|Ironworks|Kiln Port|Copper Rise|Forge Mast','#8e4540','#ffba64','#cd8854','#65404b','#a15c42'],
  ['Underground Network','Deep Well|Glow Beds|Ore Line|Crystal Lake|Vent Shaft|Echo Hall','#151534','#725593','#987cc6','#342756','#534776'],
  ['Solar Highlands','Sun Basin|Mesa Bloom|Dune Rail|Mirage Bay|Solar Crest|Zenith Post','#2194bc','#ffdf8b','#efa358','#ab5946','#d08047'],
- ['Lost Metropolis','Civic Well|Glass Park|Sky Line|Star Quay|Crown Hill|Spire Nine','#191943','#e984ad','#8679bd','#423a79','#61557d']
+ ['Lost Metropolis','Civic Well|Glass Park|Sky Line|Star Quay|Crown Hill|Spire Nine','#191943','#e984ad','#8679bd','#423a79','#61557d'],
+ ['Timber Reach','Elm Well|Acorn House|Grove Line|Otter Bay|Briar Hill|Pine Relay','#3286a3','#fff1bd','#8ebd73','#245a64','#a29260'],
+ ['Delta Works','River Bend|Market Beds|Steel Run|Tern Point|Port Wind|Yard Mast','#286383','#ffc68b','#d6a257','#275774','#a57359'],
+ ['Crescent Sound','Moon Wells|Indigo Glass|Night Line|Lunar Cape|Star Ridge|Halo Relay','#151743','#9565bc','#887bbf','#27395e','#6b6299'],
+ ['Meridian','Survey Well|Field Lab|Proof Bridge|Lens Point|Vector Hill|Data Mast','#587bac','#fff6b6','#cbbf77','#1d666d','#ae8452'],
+ ['Story Coast','Page Spring|Ink Garden|Tale Rail|Fable Bay|Verse Hill|Echo Spire','#a05073','#ffdaa3','#e9ac92','#625379','#916166']
 ].map(([name,names,sky,haze,land,sea,soil],grade)=>({name,sites:names.split('|'),sky,haze,land,sea,soil,grade}))
 const sites=regions.flatMap(r=>r.sites)
-const gradeLabel=g=>g?'Grade '+g:'Kindergarten'
+const skillNames=['Foundations','Proficient','Advanced','SAT','ACT']
+const gradeLabel=g=>g<9?(g?'Grade '+g:'Kindergarten'):skillNames[g-9]+(g>=12?' · In context':'')
+const shortGrade=g=>g<9?(g?'G'+g:'K'):skillNames[g-9]
 const regionOf=z=>regions[Math.floor(z/6)]
 
 // Depth layers share the map palette. All scenery stays behind the work site.
@@ -20,6 +27,49 @@ function regionScenery(c,W,H,g,r,p){
  const box=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)}
  function shape(f,...a){c.fillStyle=f;c.beginPath();for(let j=0;j<a.length;j+=2)c.lineTo(a[j],a[j+1]);c.closePath();c.fill()}
  function disk(x,y,a,b,f){c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c.fill()}
+ if(g>=9){
+  // Five waterfront districts share a shoreline, each with its own skyline.
+  if(g===11){
+   for(let i=0;i<90;i++)disk(r()*800,r()*300,1.7,1.7,'#fff7ca')
+   for(let j=0;j<3;j++)for(let x=0;x<800;x+=5){
+    const y=146+25*j+Math.sin(x/96+j)*37
+    box(x,y,5,25+r()*62,j===1?'#96fbe238':'#c7a3ff35')
+   }
+  }
+  for(let i=-1;i<11;i++){
+   const x=i*89,y=186+r()*105
+   if(g===9||g===11){
+    shape(soil,x-158,430,x,y,x+186,430)
+    shape(sea,x, y,x+176,430,x+57,430)
+    if(g===9)for(let a=0;a<4;a++){
+     const X=x+a*24,Y=277+r()*75
+     box(X-3,Y,6,100,'#614d43')
+     shape(a%2?sea:'#396d59',X-40,386,X,Y-18,X+40,386)
+    }
+   }else if(g===10){
+    box(x,y,76,440-y,sea);box(x+10,y-12,47,12,soil)
+    for(let k=0;k<5;k++)box(x+8,y+13+19*k,60,6,k<p?'#ffd177':'#518199')
+    if(i%3===0){box(x+3,y-68,7,80,soil);box(x-24,y-68,97,7,soil);box(x+62,y-66,3,34,soil)}
+   }else if(g===12){
+    box(x,y+51,85,188,'#e8c893')
+    for(let k=0;k<4;k++)box(x+10+19*k,y+59,9,117,'#fff2c3')
+    shape(sea,x-4,y+55,x+42,y+18,x+91,y+55)
+    if(i%3===1){disk(x+43,y+20,38,44,'#3d9396');box(x+41,y-41,4,20,'#ffdc77')}
+   }else{
+    box(x,y+43,81,190,soil)
+    shape(sea,x-2,y+48,x+39,y,x+84,y+48)
+    for(let k=0;k<3;k++)box(x+12+k*21,y+64,11,25,k<p?'#ffdf89':sea)
+    if(i%3===0){disk(x,y-62,25,31,'#fdac76');disk(x,y-62,11,31,'#ffebca');box(x-8,y-31,16,12,sea)}
+   }
+  }
+  box(0,380,800,126,sea)
+  for(let i=0;i<65;i++)box(r()*800,387+r()*103,10+r()*52,2,'#ffeec555')
+  if(g===10||g===13)for(const x of [67,382,742]){
+   shape('#25374a',x-42,420,x+52,420,x+31,432,x-26,432)
+   if(g===13)shape('#ffefbd',x-36,416,x+7,360,x+7,416)
+   else box(x-21,404,41,16,'#e0794c')
+  }
+ }
  if([0,1,2,4,7].includes(g)){
   for(let j=0;j<3;j++)for(let i=-1;i<8;i++){
    let x=i*148+j*53,y=205+j*72+r()*70,f=[sea,soil,land][j]

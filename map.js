@@ -130,17 +130,22 @@ function districtProgress(z){
  return {complete,ready,mastered,when,badge:complete?'✓':repairs+'/8',
   description:repairs+' of 8 repairs, '+mastered+' of 8 words mastered, '+when}
 }
-function worldMap(afterShift=false){
+const skillPorts=[[201,610],[489,820],[770,575],[275,266],[678,242]]
+function worldMap(afterShift=false,upper=data.zone>=54){
  if(busy)return
  const tall=innerWidth<700&&innerHeight>innerWidth
  const w=tall?700:1200,h=tall?932:640
- const coords=ports.map(([x,y])=>[x*w/1000,y*h/1000])
- const pins=regions.map((r,i)=>{
-  const [x,y]=coords[i],stars=r.sites.filter((_,j)=>districtProgress(i*6+j).mastered===8).length,count=r.sites.filter((_,j)=>districtProgress(i*6+j).complete).length
-  return '<button class="continent" style="left:'+x*100/w+'%;top:'+y*100/h+'%" onclick="atlas('+afterShift+','+i+')"><strong>'+r.name+'</strong><small>'+(i?'G'+i:'K')+' · '+count+'/6 · ★ '+stars+'</small></button>'
+ const pinsOnMap=upper?skillPorts:ports
+ const offset=upper?9:0
+ const coords=pinsOnMap.map(([x,y])=>[x*w/1000,y*h/1000])
+ const pins=regions.slice(offset,offset+coords.length).map((r,i)=>{
+  const [x,y]=coords[i],stats=r.sites.map((_,j)=>districtProgress(r.grade*6+j))
+  const stars=stats.filter(s=>s.mastered===8).length,count=stats.filter(s=>s.complete).length
+  return '<button class="continent" style="left:'+x*100/w+'%;top:'+y*100/h+'%" onclick="atlas('+afterShift+','+r.grade+')"><strong>'+(upper?shortGrade(r.grade):r.name)+'</strong><small>'+(upper?r.name+'<br>':shortGrade(i)+' · ')+count+'/6 · ★ '+stars+'</small></button>'
  }).join('')
- show('<div class="atlas globe"><div class="mapbar"><button onclick="book()">Journal</button><h2>World map</h2><button onclick="mapMenu()">Menu</button></div><div class="terrain"><canvas id="island"></canvas>'+pins+'</div><p>Choose a region · '+data.bolts+' bolts saved</p></div>',{keepAudio:afterShift,map:{name:'World map',restore:()=>worldMap(afterShift)}})
- mainland($('island'),w,h)
+ const tabs='<div class="mapTracks" role="group" aria-label="World maps"><button aria-pressed="'+!upper+'" onclick="worldMap('+afterShift+',false)">K–8</button><button aria-pressed="'+upper+'" onclick="worldMap('+afterShift+',true)">High school &amp; exams</button></div>'
+ show('<div class="atlas globe '+(upper?'upper':'')+'"><div class="mapbar"><button onclick="book()">Journal</button><h2>World map</h2><button onclick="mapMenu()">Menu</button></div>'+tabs+'<div class="terrain"><canvas id="island"></canvas>'+pins+'</div><p>'+(upper?'Choose a skill or exam':'Choose a region')+' · '+data.bolts+' bolts saved</p></div>',{keepAudio:afterShift,map:{name:'World map',restore:()=>worldMap(afterShift,upper)}})
+ mainland($('island'),w,h,pinsOnMap,offset)
  if(!afterShift)readClips(['narration/mapIntro'])
 }
 function atlas(afterShift=false,g=regionOf(data.zone).grade){
@@ -154,13 +159,13 @@ function atlas(afterShift=false,g=regionOf(data.zone).grade){
   const z=g*6+i,{complete,badge,description,when,mastered}=districtProgress(z)
   return '<button class="land" style="left:'+100*x/w+'%;top:'+100*y/h+'%" onclick="start('+z+')" aria-label="'+lands[z]+', '+modes[i]+', '+description+'"><strong>'+lands[z]+' <span class="'+(complete?'complete':'progress')+'">'+badge+'</span></strong><em>'+(complete?when:modes[i])+'</em><small class="master">'+(mastered===8?'★ Mastered':'★ '+mastered+'/8')+'</small></button>'
  }).join('')
- show('<div class="atlas '+(tall?"tall":"wide")+'"><div class="mapnav"><button onclick="worldMap('+afterShift+')">World map</button><h2>'+r.name+'<small>'+gradeLabel(g)+'</small></h2><button onclick="mapMenu()">Menu</button></div><div class="terrain"><canvas id="island"></canvas>'+pins+'</div><p>✓ Repaired · ★ Mastery · Return for recall and bonus bolts</p></div>',{keepAudio:afterShift,map:{name:r.name,restore:()=>atlas(afterShift,g)}})
+ show('<div class="atlas '+(tall?"tall":"wide")+'"><div class="mapnav"><button onclick="worldMap('+afterShift+','+(g>=9)+')">World map</button><h2>'+r.name+'<small>'+gradeLabel(g)+'</small></h2><button onclick="mapMenu()">Menu</button></div><div class="terrain"><canvas id="island"></canvas>'+pins+'</div><p>✓ Repaired · ★ Mastery · Return for recall and bonus bolts</p></div>',{keepAudio:afterShift,map:{name:r.name,region:g,restore:()=>atlas(afterShift,g)}})
  paintMap($('island'),tall,r)
  if(!afterShift)readClips(['narration/mapIntro'])
 }
 // One coordinate space for the coastline, transport routes and selectable landmarks.
 const ports=[[191,820],[521,867],[746,686],[336,579],[195,209],[799,445],[484,337],[778,143],[485,135]]
-function mainland(canvas,w,h){
+function mainland(canvas,w,h,ports,offset){
  canvas.width=w*2;canvas.height=h*2
  const c=canvas.getContext('2d');c.scale(w/500,h/500)
  let seed=1729
@@ -177,7 +182,7 @@ function mainland(canvas,w,h){
  c.save();c.clip(path(shore,'#a3c46f'))
  for(let [i,[x,y]] of ports.entries()){
   const gradient=c.createRadialGradient(x,y,90,x,y,340)
-  gradient.addColorStop(0,regions[i].land);gradient.addColorStop(1,regions[i].land+'00')
+  gradient.addColorStop(0,regions[offset+i].land);gradient.addColorStop(1,regions[offset+i].land+'00')
   c.fillStyle=gradient;c.fillRect(x-350,y-350,700,700)
  }
  for(let i=0;i<950;i++)dot(rand()*1000,rand()*1000,6+rand()*41,4+rand()*18,i%2?'#fff8c322':'#00364713')
@@ -196,16 +201,27 @@ function mainland(canvas,w,h){
    box(x-2,y-k,4,k,'#62403b');tri(x,y-3,k,k*2,'#245851');tri(x-3,y-9,k*.7,k*1.6,'#519259')
   }
  }
- const route='M191 820 Q355 751 521 867 Q596 700 746 686 Q589 615 336 579 Q90 475 195 209 Q195 448 444 449 L799 445 Q715 310 484 337 Q662 333 778 143 Q686 68 485 135'
+ const route=offset?'M201 610Q413 614 489 820Q613 660 770 575Q573 470 275 266Q462 110 678 242':'M191 820 Q355 751 521 867 Q596 700 746 686 Q589 615 336 579 Q90 475 195 209 Q195 448 444 449 L799 445 Q715 310 484 337 Q662 333 778 143 Q686 68 485 135'
  path(route,'#664a42',16);path(route,'#ffd494',11);c.setLineDash([9,14]);path(route,'#975635',4);c.setLineDash([])
  c.restore()
  for(let [i,[x,y]] of ports.entries()){
   c.save();c.translate(x,y-10)
   c.scale(1,Math.min(.93,w/h))
-  const done=regions[i].sites.filter((_,j)=>districtProgress(i*6+j).complete).length
-  dot(0,2,83,25,'#12384677');dot(0,-5,77,23,done===6?'#7fffc4':'#ffe09b');dot(0,-9,71,19,regions[i].soil)
+  const done=regions[offset+i].sites.filter((_,j)=>districtProgress((offset+i)*6+j).complete).length
+  dot(0,2,83,25,'#12384677');dot(0,-5,77,23,done===6?'#7fffc4':'#ffe09b');dot(0,-9,71,19,regions[offset+i].soil)
   const dark='#253c4b',pale='#ffedbf',red='#cd533b'
-  if(i===0){
+  if(offset&&i===3){
+   box(-63,-14,126,14,pale)
+   for(let j=-2;j<=2;j++)box(j*24-5,-68,10,55,pale)
+   path('M-74 -67L0 -111L74 -67Z','#246071');dot(0,-84,9,9,'#ffdf8b')
+  }else if(offset&&i===4){
+   for(let j of [-1,1]){
+    box(j===1?0:-66,-63,66,56,red)
+    box(j===1?2:-61,-72,59,58,pale)
+    for(let k=0;k<4;k++)box(j===1?10:-53,-62+k*11,42,3,dark)
+   }
+   box(-3,-75,6,69,dark)
+  }else if(i===0){
    for(let a of [-54,48])tri(a,-11,25,77,'#25664a')
    box(-30,-58,60,51,pale);tri(0,-55,45,41,red);box(-9,-36,18,29,dark)
   }else if(i===1){

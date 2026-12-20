@@ -110,7 +110,7 @@ function landscape(c,W,H,z,count){
   rect(244,-221,7,219,steel);rect(224,-208,47,6,dark)
   c.restore()
  }
- rect(0,-86,width,87,[3,6,7,8,9,10,11,18,19,20,21,22,23,27,39,51].includes(site)?region.sea:region.soil)
+ rect(0,-86,width,87,[3,6,7,8,9,10,11,18,19,20,21,22,23,27,39,51].includes(site)||(g>=9&&(z===2||z===3))?region.sea:region.soil)
  for(let i=0;i<30;i++)rect(rand()*width,-84+rand()*80,rand()*64,2,'#fff2ce50')
  const x=width*.716
  c.save();c.translate(x,-37)
