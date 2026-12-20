@@ -371,6 +371,7 @@ function reviewButton(){const count=WORDS.filter(v=>v.part<=data.repairs[v.z]&&(
 function show(html,end=false,keepAudio=false){
  if(!keepAudio)stopVoice()
  $('page').innerHTML=html
+ $('close').textContent=$('page').querySelector('.atlas')?'Back':'Back to work'
  $('close').hidden=end||keepAudio
  $('modal').showModal()
  if(end)readClips(['narration/done'])
